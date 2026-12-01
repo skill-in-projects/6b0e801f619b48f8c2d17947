@@ -31,8 +31,36 @@ export default function AddDeal() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [resting, setResting] = useState(false)
+  const [pageText, setPageText] = useState('')
+  const [reading, setReading] = useState(false)
+  const [readMessage, setReadMessage] = useState('')
 
   if (resting) return <RestingScreen />
+
+  async function handleReadPage() {
+    setReading(true)
+    setReadMessage('')
+    try {
+      const found = await callApi('/read-page', { method: 'POST', body: JSON.stringify({ text: pageText }) })
+      const filled = {}
+      for (const field of ['name', 'store', 'shipping', 'warranty', 'returnPolicy', 'notes', 'saleEnds']) {
+        if (typeof found?.[field] === 'string' && found[field].trim()) filled[field] = found[field].trim()
+      }
+      for (const field of ['currentPrice', 'shownOriginalPrice']) {
+        if (typeof found?.[field] === 'number') filled[field] = String(found[field])
+      }
+      if (['₪', '$', '£', '€'].includes(found?.currency)) filled.currency = found.currency
+      setForm((current) => ({ ...current, ...filled }))
+      setReadMessage(Object.keys(filled).length
+        ? 'Filled in what the page says. Check each field before saving; empty fields were not in the text.'
+        : 'No product details found in that text. Try copying more of the page.')
+    } catch (err) {
+      if (err instanceof RestingError) setResting(true)
+      else setReadMessage(err.message)
+    } finally {
+      setReading(false)
+    }
+  }
 
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }))
@@ -90,6 +118,23 @@ export default function AddDeal() {
         <p className="intro">
           Enter the price you see today. Each time you check again, log the new price on the deal, so the app can tell a real drop from a fake one.
         </p>
+
+        <section className="form read-page">
+          <label className="field wide">Paste the product page (optional)
+            <textarea
+              rows="5"
+              placeholder="On the shop's product page, select all (Ctrl+A), copy, and paste here."
+              value={pageText}
+              onChange={(e) => setPageText(e.target.value)}
+            />
+          </label>
+          <div className="wide">
+            <button type="button" className="primary" disabled={reading || pageText.trim().length < 20} onClick={handleReadPage}>
+              {reading ? 'Reading…' : 'Fill in from page'}
+            </button>
+          </div>
+          {readMessage && <p className="intro wide">{readMessage}</p>}
+        </section>
 
         <form className="form" onSubmit={handleSubmit}>
           <label className="field wide">Product name

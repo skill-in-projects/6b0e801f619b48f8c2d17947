@@ -240,6 +240,10 @@
   max-width: 900px;
 }
 
+.read-page {
+  margin-bottom: 32px;
+}
+
 .field {
   display: flex;
   flex-direction: column;
