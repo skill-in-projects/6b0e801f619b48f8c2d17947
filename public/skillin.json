@@ -1,0 +1,8 @@
+{
+  "name": "Black Friday Deal Checker",
+  "brief": "A tool for checking whether a Black Friday discount is a real deal. You enter a product, its store and the prices you see, and log new prices as you check again. The app tags each deal as genuine, good, small, none, can't verify or fake, and lists fake discounts to watch out for. Used by one shopper comparing offers before buying.",
+  "pages": [
+    {"name": "Deal checker", "path": "/"},
+    {"name": "Add a deal", "path": "/#/add"}
+  ]
+}

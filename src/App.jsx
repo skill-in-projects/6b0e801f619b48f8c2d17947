@@ -1,18 +1,15 @@
-// The starting screen of a new app. Replace it with the app's real home page.
+import { HashRouter, Routes, Route } from 'react-router-dom'
+import DealChecker from './DealChecker.jsx'
+import AddDeal from './AddDeal.jsx'
+import './deals.css'
+
 export default function App() {
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontFamily: 'system-ui, sans-serif',
-        color: '#6b7280',
-        background: '#ffffff',
-      }}
-    >
-      <p>Your app will appear here.</p>
-    </main>
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<DealChecker />} />
+        <Route path="/add" element={<AddDeal />} />
+      </Routes>
+    </HashRouter>
   )
 }
